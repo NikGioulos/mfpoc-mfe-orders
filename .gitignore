@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# @module-federation/dts-plugin diagnostics (we run with dts: false)
+.mf
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
