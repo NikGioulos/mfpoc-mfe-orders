@@ -1,28 +1,6 @@
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import federation from '@originjs/vite-plugin-federation'
-
-/**
- * @originjs/vite-plugin-federation 1.4 leaves `__v__css__<path>` placeholders in
- * the generated remoteEntry.js when Rolldown emits the strings as backticked
- * template literals (the plugin's replacer regex only matches "..." and '...').
- * This shim runs after federation and replaces any unresolved placeholder with
- * an empty array, which is correct because bootstrap.tsx has no CSS imports.
- */
-function fixFederationCssPlaceholder(): Plugin {
-  return {
-    name: 'fix-federation-css-placeholder',
-    enforce: 'post',
-    generateBundle(_, bundle) {
-      for (const fileName of Object.keys(bundle)) {
-        const chunk = bundle[fileName]
-        if (chunk.type === 'chunk' && fileName.includes('remoteEntry')) {
-          chunk.code = chunk.code.replace(/([`"'])__v__css__.*?\1/g, '[]')
-        }
-      }
-    },
-  }
-}
+import { federation } from '@module-federation/vite'
 
 export default defineConfig({
   plugins: [
@@ -33,9 +11,13 @@ export default defineConfig({
       exposes: {
         './OrdersApp': './src/bootstrap.tsx',
       },
-      shared: ['react', 'react-dom', 'react-router-dom'],
+      dts: false,
+      shared: {
+        react: { singleton: true, requiredVersion: '^19.0.0' },
+        'react-dom': { singleton: true, requiredVersion: '^19.0.0' },
+        'react-router-dom': { singleton: true, requiredVersion: '^7.0.0' },
+      },
     }),
-    fixFederationCssPlaceholder(),
   ],
   build: {
     target: 'esnext',
