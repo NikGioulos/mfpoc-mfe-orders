@@ -39,7 +39,6 @@ export default defineConfig({
   ],
   build: {
     target: 'esnext',
-    cssCodeSplit: false,
   },
   server: {
     port: 5002,
