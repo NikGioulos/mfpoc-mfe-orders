@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import OrdersApp from './OrdersApp'
-import type { Mandator, ShellUser } from 'mfe-contract'
+import type { AuditApi, Mandator, ShellUser } from 'mfe-contract'
 
 /**
  * Standalone-dev wrapper. Mocks the shell's MfeProps so we exercise the
@@ -18,6 +18,10 @@ const mockMandator: Mandator = {
     name: 'Switzerland',
 }
 
+const mockAudit: AuditApi = {
+    emit: e => console.log('[standalone audit]', e.type, e.payload ?? {}),
+}
+
 export default function Standalone() {
     const navigate = useNavigate()
     return (
@@ -26,6 +30,7 @@ export default function Standalone() {
             basePath=""
             navigate={navigate}
             selectedMandator={mockMandator}
+            audit={mockAudit}
         />
     )
 }

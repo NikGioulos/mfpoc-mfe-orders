@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Routes, Route, Link, useSearchParams } from 'react-router-dom'
-import type { Mandator, MfeProps } from 'mfe-contract'
+import { Routes, Route, Link, useParams, useSearchParams } from 'react-router-dom'
+import type { AuditApi, Mandator, MfeProps } from 'mfe-contract'
 import { fetchCustomerById, type Customer } from './services/customers'
 import { fetchOrders, type Order } from './services/orders'
 
@@ -110,11 +110,27 @@ function OrdersList({ basePath, navigate, mandator }: OrdersListProps) {
     )
 }
 
-function OrderDetails() {
-    return <div>Order Details</div>
+function OrderDetails({ audit, mandator }: { audit: AuditApi; mandator: Mandator }) {
+    const { id } = useParams<{ id: string }>()
+
+    useEffect(() => {
+        if (!id) return
+        audit.emit({
+            type: 'order.viewed',
+            payload: { orderId: id, mandatorId: mandator.id },
+        })
+    }, [id, mandator.id, audit])
+
+    return <div>Order Details — #{id}</div>
 }
 
-export default function OrdersApp({ user, basePath, navigate, selectedMandator }: MfeProps) {
+export default function OrdersApp({
+    user,
+    basePath,
+    navigate,
+    selectedMandator,
+    audit,
+}: MfeProps) {
     return (
         <div style={{ padding: 20 }}>
             <h2>Orders Module</h2>
@@ -131,7 +147,10 @@ export default function OrdersApp({ user, basePath, navigate, selectedMandator }
                         />
                     }
                 />
-                <Route path=":id" element={<OrderDetails />} />
+                <Route
+                    path=":id"
+                    element={<OrderDetails audit={audit} mandator={selectedMandator} />}
+                />
             </Routes>
         </div>
     )
