@@ -6,29 +6,40 @@
  *
  * Orders carry only the customerId. Customer master data (name, email, etc.)
  * lives behind the customer service — see ./customers.ts.
+ *
+ * Each order also carries a `mandator` field denormalized at order-creation
+ * time. This is a deliberate denormalization — historical orders should keep
+ * the mandator they were placed in, even if the customer's current mandator
+ * changes.
  */
 
 export type Order = {
     id: string
     customerId: string
     total: number
+    mandator: string
 }
 
 const mockDb: Order[] = [
-    { id: '123', customerId: 'c-100', total: 1250 },
-    { id: '456', customerId: 'c-200', total: 875 },
-    { id: '789', customerId: 'c-100', total: 432 },
-    { id: '101', customerId: 'c-300', total: 999 },
+    { id: '123', customerId: 'c-100', total: 1250, mandator: '001' },
+    { id: '456', customerId: 'c-200', total: 875, mandator: '001' },
+    { id: '789', customerId: 'c-100', total: 432, mandator: '001' },
+    { id: '101', customerId: 'c-300', total: 999, mandator: '047' },
 ]
 
 export type OrdersFilter = {
     customerId?: string
+    mandator?: string
 }
 
 export async function fetchOrders(filter?: OrdersFilter): Promise<Order[]> {
     await new Promise(resolve => setTimeout(resolve, 100))
+    let result = mockDb
     if (filter?.customerId) {
-        return mockDb.filter(o => o.customerId === filter.customerId)
+        result = result.filter(o => o.customerId === filter.customerId)
     }
-    return mockDb
+    if (filter?.mandator) {
+        result = result.filter(o => o.mandator === filter.mandator)
+    }
+    return result
 }
